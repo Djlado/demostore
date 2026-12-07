@@ -1,49 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gemini Chatbot</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
-    #chatbox { width: 100%; max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-    .message { margin: 10px 0; }
-    .user { color: blue; }
-    .bot { color: green; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>December Express Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <div id="chatbox">
-    <h2>Gemini Chatbot</h2>
-    <div id="messages"></div>
-    <input type="text" id="input" placeholder="Ask something..." style="width: 80%;">
-    <button onclick="sendMessage()">Send</button>
+<body class="bg-gray-50 text-gray-900 pb-28">
+  <header class="bg-emerald-700 text-white p-4 sticky top-0 z-10 shadow">
+    <h1 class="text-lg font-bold">Luxe December Store</h1>
+    <p class="text-xs text-emerald-100">Tap items below to build your WhatsApp order</p>
+  </header>
+
+  <main id="catalog" class="p-4 grid grid-cols-1 gap-4 max-w-md mx-auto"></main>
+
+  <div id="checkout-bar" class="fixed bottom-0 inset-x-0 bg-white border-t p-3 shadow-lg hidden">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs text-gray-500">Total (<span id="item-count">0</span> items)</p>
+        <p class="text-lg font-bold text-emerald-700">₦<span id="total-price">0</span></p>
+      </div>
+      <button onclick="sendWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">
+        Order on WhatsApp
+      </button>
+    </div>
   </div>
 
   <script>
-    async function sendMessage() {
-      const input = document.getElementById("input");
-      const message = input.value.trim();
-      if (!message) return;
+    const SELLER_PHONE = "2348000000000"; // Replace with WhatsApp number (international format, no +)
+    const products = [
+      { id: 1, name: "Holiday Gift Hamper (Classic)", price: 25000, desc: "Wine, chocolates, snacks & festive card" },
+      { id: 2, name: "Luxury Scented Candle Set", price: 12000, desc: "3-pack vanilla & oud soy candles" },
+      { id: 3, name: "Custom Engraved Flask", price: 9500, desc: "500ml insulated stainless steel" },
+      { id: 4, name: "December Party Combo Box", price: 18000, desc: "Assorted treats for 4–6 guests" }
+    ];
 
-      addMessage("user", message);
-      input.value = "";
+    const cart = {};
+    const catalog = document.getElementById("catalog");
 
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: message })
+    products.forEach(p => {
+      catalog.innerHTML += `
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center">
+          <div>
+            <h2 class="font-semibold text-base">${p.name}</h2>
+            <p class="text-xs text-gray-500 mt-0.5">${p.desc}</p>
+            <p class="font-bold text-emerald-700 mt-2">₦${p.price.toLocaleString()}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateCart(${p.id}, -1)" class="w-8 h-8 rounded-full bg-gray-100 font-bold">-</button>
+            <span id="qty-${p.id}" class="w-5 text-center font-semibold text-sm">0</span>
+            <button onclick="updateCart(${p.id}, 1)" class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold">+</button>
+          </div>
+        </div>
+      `;
+    });
+
+    function updateCart(id, change) {
+      cart[id] = Math.max(0, (cart[id] || 0) + change);
+      document.getElementById(`qty-${id}`).innerText = cart[id];
+      let total = 0, count = 0;
+      products.forEach(p => {
+        if (cart[p.id]) {
+          count += cart[p.id];
+          total += cart[p.id] * p.price;
+        }
       });
-
-      const data = await response.json();
-      addMessage("bot", data.reply || "Sorry, I didn’t understand.");
+      document.getElementById("item-count").innerText = count;
+      document.getElementById("total-price").innerText = total.toLocaleString();
+      document.getElementById("checkout-bar").classList.toggle("hidden", count === 0);
     }
 
-    function addMessage(sender, text) {
-      const msgDiv = document.createElement("div");
-      msgDiv.className = "message " + sender;
-      msgDiv.textContent = (sender === "user" ? "You: " : "Bot: ") + text;
-      document.getElementById("messages").appendChild(msgDiv);
+    function sendWhatsApp() {
+      let lines = ["Hello! I'd like to place an order:"];
+      let total = 0;
+      products.forEach(p => {
+        if (cart[p.id]) {
+          const sub = cart[p.id] * p.price;
+          total += sub;
+          lines.push(`- ${cart[p.id]}x ${p.name} (₦${sub.toLocaleString()})`);
+        }
+      });
+      lines.push(`\nTotal: ₦${total.toLocaleString()}`);
+      window.open(`https://wa.me/${SELLER_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
     }
   </script>
 </body>
