@@ -3,86 +3,361 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>December Express Store</title>
+  <title>Zara Luxe Gifting &amp; Treats — Express Order</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-900 pb-28">
-  <header class="bg-emerald-700 text-white p-4 sticky top-0 z-10 shadow">
-    <h1 class="text-lg font-bold">Luxe December Store</h1>
-    <p class="text-xs text-emerald-100">Tap items below to build your WhatsApp order</p>
+<body class="bg-stone-50 text-stone-900 antialiased pb-24">
+
+  <!-- Top Announcement Banner -->
+  <div class="bg-stone-900 text-amber-300 text-xs text-center py-2 px-4 font-medium tracking-wide">
+    ✨ Same-Day Delivery in Lagos &amp; Ibadan • Order Direct via WhatsApp
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          Z
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight text-stone-900">Zara Luxe Store</h1>
+          <p class="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Open for Orders
+          </p>
+        </div>
+      </div>
+
+      <button onclick="toggleCart(true)" class="relative bg-stone-100 hover:bg-stone-200 transition px-3.5 py-2 rounded-xl flex items-center gap-2 text-sm font-semibold">
+        <span>Bag</span>
+        <span id="header-badge" class="bg-emerald-700 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
   </header>
 
-  <main id="catalog" class="p-4 grid grid-cols-1 gap-4 max-w-md mx-auto"></main>
-
-  <div id="checkout-bar" class="fixed bottom-0 inset-x-0 bg-white border-t p-3 shadow-lg hidden">
-    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
-      <div>
-        <p class="text-xs text-gray-500">Total (<span id="item-count">0</span> items)</p>
-        <p class="text-lg font-bold text-emerald-700">₦<span id="total-price">0</span></p>
+  <!-- Hero Section -->
+  <section class="max-w-3xl mx-auto px-4 pt-5 pb-3">
+    <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-stone-900 rounded-2xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+      <div class="relative z-10 max-w-md">
+        <span class="inline-block bg-white/15 text-amber-300 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2.5">
+          Festive Collection 2026
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold leading-snug">
+          Curated Hampers, Scents &amp; Holiday Treats
+        </h2>
+        <p class="text-xs sm:text-sm text-emerald-100/90 mt-1.5 leading-relaxed">
+          Select your items below, customize your delivery location, and send your instant order straight to our WhatsApp desk.
+        </p>
       </div>
-      <button onclick="sendWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">
-        Order on WhatsApp
+    </div>
+  </section>
+
+  <!-- Category Filter Pills & Search -->
+  <section class="max-w-3xl mx-auto px-4 py-3 sticky top-[61px] bg-stone-50/95 backdrop-blur-sm z-20">
+    <div class="flex flex-col sm:flex-row gap-2.5 justify-between">
+      <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Injected by JS -->
+      </div>
+      <input
+        id="search-input"
+        type="text"
+        oninput="renderProducts()"
+        placeholder="Search items..."
+        class="bg-white border border-stone-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600 sm:w-56"
+      />
+    </div>
+  </section>
+
+  <!-- Product Grid -->
+  <main id="product-grid" class="max-w-3xl mx-auto px-4 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <!-- Injected by JS -->
+  </main>
+
+  <!-- Floating Bottom Checkout Bar -->
+  <div id="floating-bar" class="fixed bottom-4 inset-x-4 z-30 hidden">
+    <div class="max-w-3xl mx-auto bg-stone-900 text-white rounded-2xl p-3.5 shadow-2xl flex items-center justify-between border border-stone-700">
+      <div class="pl-1">
+        <p class="text-xs text-stone-400"><span id="bar-count">0</span> item(s) selected</p>
+        <p class="text-base font-extrabold text-amber-300">₦<span id="bar-total">0</span></p>
+      </div>
+      <button onclick="toggleCart(true)" class="bg-emerald-600 hover:bg-emerald-500 transition text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow">
+        Review &amp; Order →
       </button>
     </div>
   </div>
 
-  <script>
-    const SELLER_PHONE = "2348000000000"; // Replace with WhatsApp number (international format, no +)
-    const products = [
-      { id: 1, name: "Holiday Gift Hamper (Classic)", price: 25000, desc: "Wine, chocolates, snacks & festive card" },
-      { id: 2, name: "Luxury Scented Candle Set", price: 12000, desc: "3-pack vanilla & oud soy candles" },
-      { id: 3, name: "Custom Engraved Flask", price: 9500, desc: "500ml insulated stainless steel" },
-      { id: 4, name: "December Party Combo Box", price: 18000, desc: "Assorted treats for 4–6 guests" }
-    ];
+  <!-- Slide-Over Checkout Drawer -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart(false)" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-stone-200 flex items-center justify-between">
+        <h3 class="font-bold text-lg">Your Order Summary</h3>
+        <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-stone-600">✕</button>
+      </div>
 
-    const cart = {};
-    const catalog = document.getElementById("catalog");
+      <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <!-- Cart items injected here -->
+      </div>
 
-    products.forEach(p => {
-      catalog.innerHTML += `
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center">
+      <!-- Customer Details Form -->
+      <div class="p-4 bg-stone-50 border-t border-stone-200 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Your Name</label>
+          <input id="cust-name" type="text" placeholder="e.g. Tunde Bakare" class="w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <h2 class="font-semibold text-base">${p.name}</h2>
-            <p class="text-xs text-gray-500 mt-0.5">${p.desc}</p>
-            <p class="font-bold text-emerald-700 mt-2">₦${p.price.toLocaleString()}</p>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Delivery Zone</label>
+            <select id="delivery-zone" onchange="updateCartUI()" class="w-full bg-white border border-stone-300 rounded-xl px-2.5 py-2 text-sm focus:outline-none focus:border-emerald-600">
+              <option value="0">Pickup (Free)</option>
+              <option value="2500">Mainland / Ibadan (₦2,500)</option>
+              <option value="4000">Island / Express (₦4,000)</option>
+            </select>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="updateCart(${p.id}, -1)" class="w-8 h-8 rounded-full bg-gray-100 font-bold">-</button>
-            <span id="qty-${p.id}" class="w-5 text-center font-semibold text-sm">0</span>
-            <button onclick="updateCart(${p.id}, 1)" class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold">+</button>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Address / Landmark</label>
+            <input id="cust-address" type="text" placeholder="e.g. Bodija / Lekki Ph 1" class="w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
-      `;
-    });
 
-    function updateCart(id, change) {
-      cart[id] = Math.max(0, (cart[id] || 0) + change);
-      document.getElementById(`qty-${id}`).innerText = cart[id];
-      let total = 0, count = 0;
-      products.forEach(p => {
-        if (cart[p.id]) {
-          count += cart[p.id];
-          total += cart[p.id] * p.price;
-        }
-      });
-      document.getElementById("item-count").innerText = count;
-      document.getElementById("total-price").innerText = total.toLocaleString();
-      document.getElementById("checkout-bar").classList.toggle("hidden", count === 0);
+        <div class="pt-2 border-t border-stone-200 flex justify-between items-center text-sm">
+          <span class="text-stone-600">Total (incl. delivery)</span>
+          <span class="text-xl font-extrabold text-emerald-800">₦<span id="drawer-total">0</span></span>
+        </div>
+
+        <button onclick="checkoutWhatsApp()" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] transition text-white font-bold py-3.5 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
+          <span>Complete Order on WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. CUSTOMIZE VENDOR DETAILS HERE
+    const STORE_CONFIG = {
+      whatsappNumber: "2348000000000", // Replace with client's WhatsApp number (no +)
+      storeName: "Zara Luxe Store"
+    };
+
+    // 2. CUSTOMIZE PRODUCTS HERE
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Royal Holiday Hamper Box",
+        category: "Hampers",
+        price: 35000,
+        badge: "Bestseller",
+        desc: "Sparkling wine, imported chocolates, shortbread, scented candle & custom gift note.",
+        image: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 2,
+        name: "Velvet Oud & Vanilla Candle Trio",
+        category: "Scents",
+        price: 14500,
+        badge: "New",
+        desc: "Hand-poured 100% soy wax candles with 40-hour burn time in matte glass jars.",
+        image: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 3,
+        name: "Artisan Red Velvet & Choco Box",
+        category: "Treats",
+        price: 12000,
+        badge: "Fresh Daily",
+        desc: "Box of 6 gourmet frosted cupcakes with rich cream cheese & Belgian fudge.",
+        image: "https://images.unsplash.com/photo-1587668178277-295251f900ce?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 4,
+        name: "Executive Insulated Flask Set",
+        category: "Gifts",
+        price: 11000,
+        badge: "Custom Name",
+        desc: "500ml matte black vacuum flask with LED temperature lid + gift box.",
+        image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 5,
+        name: "Mini Celebration Treat Pack",
+        category: "Treats",
+        price: 8500,
+        badge: "",
+        desc: "Assorted brownies, spiced nuts, and sparkling juice for quick gifting.",
+        image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 6,
+        name: "Signature Reed Diffuser Set",
+        category: "Scents",
+        price: 13000,
+        badge: "Popular",
+        desc: "200ml long-lasting home fragrance oil with natural black fiber reeds.",
+        image: "https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    let activeCategory = "All";
+    const cart = {};
+
+    function init() {
+      const categories = ["All", ...new Set(PRODUCTS.map(p => p.category))];
+      const tabsEl = document.getElementById("category-tabs");
+      tabsEl.innerHTML = categories.map(cat => `
+        <button
+          onclick="setCategory('${cat}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            activeCategory === cat
+              ? "bg-emerald-700 text-white shadow-xs"
+              : "bg-white text-stone-600 border border-stone-200 hover:bg-stone-100"
+          }"
+        >${cat}</button>
+      `).join("");
+      renderProducts();
     }
 
-    function sendWhatsApp() {
-      let lines = ["Hello! I'd like to place an order:"];
-      let total = 0;
-      products.forEach(p => {
-        if (cart[p.id]) {
-          const sub = cart[p.id] * p.price;
-          total += sub;
-          lines.push(`- ${cart[p.id]}x ${p.name} (₦${sub.toLocaleString()})`);
-        }
-      });
-      lines.push(`\nTotal: ₦${total.toLocaleString()}`);
-      window.open(`https://wa.me/${SELLER_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+    function setCategory(cat) {
+      activeCategory = cat;
+      init();
     }
+
+    function renderProducts() {
+      const query = document.getElementById("search-input").value.toLowerCase();
+      const grid = document.getElementById("product-grid");
+
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCat = activeCategory === "All" || p.category === activeCategory;
+        const matchesQuery = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      grid.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+            <div class="relative h-44 bg-stone-100">
+              <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy" />
+              ${p.badge ? `<span class="absolute top-2.5 left-2.5 bg-stone-900/85 text-amber-300 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">${p.badge}</span>` : ""}
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start gap-2">
+                  <h3 class="font-bold text-stone-900 text-sm sm:text-base leading-snug">${p.name}</h3>
+                </div>
+                <p class="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">${p.desc}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+                <span class="font-extrabold text-emerald-800 text-base">₦${p.price.toLocaleString()}</span>
+                ${
+                  qty === 0
+                    ? `<button onclick="changeQty(${p.id}, 1)" class="bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">+ Add</button>`
+                    : `<div class="flex items-center gap-2 bg-stone-100 rounded-xl p-1">
+                        <button onclick="changeQty(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-white font-bold text-sm shadow-2xs">-</button>
+                        <span class="w-5 text-center text-xs font-bold">${qty}</span>
+                        <button onclick="changeQty(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-emerald-700 text-white font-bold text-sm">+</button>
+                      </div>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      if (cart[id] === 0) delete cart[id];
+      renderProducts();
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      let count = 0;
+      let subtotal = 0;
+      const itemsContainer = document.getElementById("cart-items");
+      const cartEntries = Object.entries(cart);
+
+      if (cartEntries.length === 0) {
+        itemsContainer.innerHTML = `<p class="text-center text-stone-400 text-sm py-12">Your bag is empty. Add items from the catalog to start an order.</p>`;
+      } else {
+        itemsContainer.innerHTML = cartEntries.map(([id, qty]) => {
+          const product = PRODUCTS.find(p => p.id === Number(id));
+          const lineTotal = product.price * qty;
+          count += qty;
+          subtotal += lineTotal;
+          return `
+            <div class="flex items-center gap-3 bg-stone-50 p-2.5 rounded-xl border border-stone-200/70">
+              <img src="${product.image}" class="w-14 h-14 rounded-lg object-cover" />
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-xs text-stone-900 truncate">${product.name}</p>
+                <p class="text-xs text-emerald-700 font-semibold mt-0.5">₦${lineTotal.toLocaleString()}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeQty(${product.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-bold text-xs">-</button>
+                <span class="w-5 text-center text-xs font-bold">${qty}</span>
+                <button onclick="changeQty(${product.id}, 1)" class="w-7 h-7 rounded-lg bg-emerald-700 text-white font-bold text-xs">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const deliveryFee = count > 0 ? Number(document.getElementById("delivery-zone").value) : 0;
+      const grandTotal = subtotal + deliveryFee;
+
+      document.getElementById("header-badge").innerText = count;
+      document.getElementById("bar-count").innerText = count;
+      document.getElementById("bar-total").innerText = subtotal.toLocaleString();
+      document.getElementById("drawer-total").innerText = grandTotal.toLocaleString();
+      document.getElementById("floating-bar").classList.toggle("hidden", count === 0);
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cart-modal").classList.toggle("hidden", !open);
+      updateCartUI();
+    }
+
+    function checkoutWhatsApp() {
+      const entries = Object.entries(cart);
+      if (entries.length === 0) return;
+
+      const name = document.getElementById("cust-name").value.trim() || "Customer";
+      const address = document.getElementById("cust-address").value.trim() || "Not specified";
+      const zoneSelect = document.getElementById("delivery-zone");
+      const deliveryFee = Number(zoneSelect.value);
+      const zoneLabel = zoneSelect.options[zoneSelect.selectedIndex].text;
+
+      let subtotal = 0;
+      const itemLines = entries.map(([id, qty]) => {
+        const p = PRODUCTS.find(item => item.id === Number(id));
+        const sub = p.price * qty;
+        subtotal += sub;
+        return `• ${qty}x ${p.name} — ₦${sub.toLocaleString()}`;
+      });
+
+      const total = subtotal + deliveryFee;
+      const message = [
+        `Hello *${STORE_CONFIG.storeName}*, I'd like to place an order:`,
+        ``,
+        ...itemLines,
+        ``,
+        `*Delivery:* ${zoneLabel}`,
+        `*Customer:* ${name}`,
+        `*Address:* ${address}`,
+        `*Total Payable:* ₦${total.toLocaleString()}`
+      ].join("\n");
+
+      window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank");
+    }
+
+    init();
+    updateCartUI();
   </script>
 </body>
 </html>
